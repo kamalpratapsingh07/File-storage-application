@@ -9,7 +9,7 @@ import filesData from '../filesDB.json' with {type: "json"}
 const router = express.Router();
 
 // Create
-router.post(["/:parentDirId"], (req, res) => {
+router.post(["/", ":parentDirId"], (req, res) => {
   const parentDirId = req.params.parentDirId || directoriesData[0].id
   const filename = req.headers.filename
   const id = crypto.randomUUID();
