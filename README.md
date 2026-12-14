@@ -4,7 +4,7 @@ A full-stack file management application inspired by Google Drive. Users can upl
 
 ## 🚀 Project Overview
 
-Google Drive Clone is a full-stack web application built to understand and implement file management functionality using React.js and Node.js.
+File Storage Application is a full-stack web application built to understand and implement file management functionality using React.js and Node.js.
 
 The project focuses on backend development, REST API integration, file handling, directory management, and CRUD operations.
 
