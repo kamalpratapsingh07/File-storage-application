@@ -11,7 +11,8 @@
     "directories": [
       "946261b7-f7fc-4b84-b9bf-ce187fd8f091",
       "d2088e5d-7a0e-43bc-ab85-b0994a549780",
-      "3b13deac-38d2-45a2-829e-605956722f5f"
+      "3b13deac-38d2-45a2-829e-605956722f5f",
+      "cce9e2c8-495d-4620-9527-1b240bcb8220"
     ]
   },
   {
@@ -38,6 +39,13 @@
   {
     "id": "3b13deac-38d2-45a2-829e-605956722f5f",
     "name": "Images",
+    "parentDirId": "a965303d-2899-48f9-902b-bd1992d06778",
+    "files": [],
+    "directories": []
+  },
+  {
+    "id": "cce9e2c8-495d-4620-9527-1b240bcb8220",
+    "name": "Kamalpratapsingh",
     "parentDirId": "a965303d-2899-48f9-902b-bd1992d06778",
     "files": [],
     "directories": []
