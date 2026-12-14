@@ -1,136 +1,54 @@
-
 import express from "express";
-import { rm, writeFile } from "fs/promises";
+import {  rm, writeFile } from "fs/promises";
 import path from "path";
-import { randomUUID } from "crypto";
-
-import directoriesData from "../directoriesDB.json" with { type: "json" };
-import filesData from "../filesDB.json" with { type: "json" };
+import directoriesData from '../directoriesDB.json' with {type: "json"}
+import filesData from '../filesDB.json' with {type: "json"}
 
 const router = express.Router();
 
-// Helper: Save directory and file metadata
-async function saveDatabase() {
-  await writeFile(
-    "./directoriesDB.json",
-    JSON.stringify(directoriesData, null, 2)
-  );
-
-  await writeFile(
-    "./filesDB.json",
-    JSON.stringify(filesData, null, 2)
-  );
-}
-
-// READ: Get root directory or a specific directory
+// Read
 router.get(["/", "/:id"], async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    const directoryData = id ? directoriesData.find((directory) => directory.id === id) : directoriesData[0];
-
-    if (!directoryData) {
-      return res.status(404).json({ message: "Directory not found!" });
-    }
-
-    const files = directoryData.files.map((fileId) =>
-        filesData.find((file) => file.id === fileId)
-      )
-      .filter(Boolean);
-
-    const directories = directoryData.directories.map((dirId) =>
-        directoriesData.find((dir) => dir.id === dirId)
-      ).filter(Boolean)
-      .map(({ id, name }) => ({ id, name }));
-
-    res.json({ ...directoryData, files, directories});
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+  const { id } = req.params
+  const directoryData = id ? directoriesData.find((directory) => directory.id === id) : directoriesData[0]
+  const files = directoryData.files.map((fileId) =>
+    filesData.find((file) => file.id === fileId)
+  )
+  const directories = directoryData.directories.map((dirId) =>
+    directoriesData.find((dir) => dir.id === dirId)
+  ).map((({ id, name }) => ({ id, name })))
+  res.json({ ...directoryData, files, directories })
 });
 
-// CREATE: Create a new directory
 router.post(["/", "/:parentDirId"], async (req, res) => {
+  const parentDirId = req.params.parentDirId || directoriesData[0].id
+  const { dirname } = req.headers
+  const id = crypto.randomUUID()
+  const parentDir = directoriesData.find((dir) => dir.id === parentDirId)
+  parentDir.directories.push(id)
+  directoriesData.push({
+    id,
+    name: dirname,
+    parentDirId,
+    files: [],
+    directories: []
+  })
   try {
-    const parentDirId = req.params.parentDirId || directoriesData[0]?.id;
-    const { dirname } = req.headers;
-
-    if (!dirname) {
-      return res.status(400).json({
-        message: "Directory name is required!",
-      });
-    }
-
-    const parentDir = directoriesData.find(
-      (dir) => dir.id === parentDirId
-    );
-
-    if (!parentDir) {
-      return res.status(404).json({
-        message: "Parent directory not found!",
-      });
-    }
-
-    const id = randomUUID();
-
-    parentDir.directories.push(id);
-
-    directoriesData.push({
-      id,
-      name: dirname,
-      parentDirId,
-      files: [],
-      directories: [],
-    });
-
-    await writeFile(
-      "./directoriesDB.json",
-      JSON.stringify(directoriesData, null, 2)
-    );
-
-    res.status(201).json({ message: "Directory Created!", id});
-
+    await writeFile('./directoriesDB.json', JSON.stringify(directoriesData))
+    res.json({ message: "Directory Created!" })
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(404).json({ err: err.message });
   }
 });
 
-// UPDATE: Directory rename functionality
-router.patch("/:id", async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { newDirName } = req.body;
+router.patch('/:id', async (req, res) => {
+  const {id} = req.params
+  const {newDirName} = req.body
+  const dirData = directoriesData.find((dir) => dir.id === id)
+  dirData.name = newDirName
+  await writeFile('./directoriesDB.json', JSON.stringify(directoriesData))
+  res.json({message: "Directory Renamed!"})
+})
 
-    if (!newDirName) {
-      return res.status(400).json({
-        message: "New directory name is required!",
-      });
-    }
-
-    const dirData = directoriesData.find(
-      (dir) => dir.id === id
-    );
-
-    if (!dirData) {
-      return res.status(404).json({
-        message: "Directory not found!",
-      });
-    }
-
-    dirData.name = newDirName;
-
-    await writeFile(
-      "./directoriesDB.json",
-      JSON.stringify(directoriesData, null, 2)
-    );
-
-    res.json({ message: "Directory Renamed!" });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// Directory Delete Functionality 
 router.delete("/:id", async (req, res) => {
   const {id} = req.params
   try {
@@ -157,6 +75,5 @@ router.delete("/:id", async (req, res) => {
     res.json({ err: err.message });
   }
 });
-
 
 export default router;
