@@ -1,4 +1,4 @@
-# Google Drive Clone
+# File Storage Application
 
 A full-stack file management application inspired by Google Drive. Users can upload, download, view, rename, and delete files, as well as create and manage directories with nested folder support.
 
